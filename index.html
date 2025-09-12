@@ -12,9 +12,22 @@
   <div id="customizationStep" class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md">
     <h1 class="text-2xl font-bold mb-4 text-center">Personalizador de Prendas</h1>
     
-    <!-- Input para subir la imagen de la prenda -->
+    <!-- Selector de prendas -->
     <div class="mb-4">
-      <label class="block text-sm font-medium text-gray-700">Subir imagen de la prenda:</label>
+      <label class="block text-sm font-medium text-gray-700">Seleccionar prenda:</label>
+      <select id="garmentSelector" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+        <option value="polo">Polo</option>
+        <option value="polera">Polera</option>
+        <option value="short">Short</option>
+        <option value="buzo">Buzo</option>
+        <option value="gorra">Gorra</option>
+        <option value="custom">Subir prenda personalizada</option>
+      </select>
+    </div>
+    
+    <!-- Input para subir prenda personalizada (oculta inicialmente) -->
+    <div id="customGarmentInput" class="mb-4 hidden">
+      <label class="block text-sm font-medium text-gray-700">Subir prenda personalizada:</label>
       <input type="file" id="garmentInput" accept="image/*" class="mt-1 block w-full text-sm text-gray-500">
     </div>
     
@@ -97,9 +110,21 @@
     let offsetX, offsetY; // Desplazamiento para arrastre
 
     function preload() {
-      // Cargar imágenes cuando se suben
+      // Manejar selección de prenda
+      const garmentSelector = document.getElementById('garmentSelector');
+      const customGarmentInput = document.getElementById('customGarmentInput');
       const garmentInput = document.getElementById('garmentInput');
-      const logoInput = document.getElementById('logoInput');
+
+      garmentSelector.addEventListener('change', (event) => {
+        const selected = event.target.value;
+        if (selected === 'custom') {
+          customGarmentInput.classList.remove('hidden');
+          garmentImg = null; // Limpiar imagen hasta que se suba una personalizada
+        } else {
+          customGarmentInput.classList.add('hidden');
+          garmentImg = loadImage(`prendas/${selected}.png`);
+        }
+      });
 
       garmentInput.addEventListener('change', (event) => {
         const file = event.target.files[0];
@@ -108,6 +133,8 @@
         }
       });
 
+      // Cargar logotipo
+      const logoInput = document.getElementById('logoInput');
       logoInput.addEventListener('change', (event) => {
         const file = event.target.files[0];
         if (file) {
@@ -152,7 +179,7 @@
 
       nextStepButton.addEventListener('click', () => {
         if (!garmentImg) {
-          alert('Por favor, sube una imagen de la prenda antes de continuar.');
+          alert('Por favor, selecciona una prenda o sube una imagen personalizada antes de continuar.');
           return;
         }
         customizationStep.classList.add('hidden');
@@ -174,6 +201,7 @@
         const email = document.getElementById('emailInput').value;
         const phone = document.getElementById('phoneInput').value;
         const address = document.getElementById('addressInput').value;
+        const garmentType = document.getElementById('garmentSelector').value;
 
         if (!name || !email || !phone || !address) {
           alert('Por favor, completa todos los campos del formulario.');
@@ -182,6 +210,7 @@
 
         const orderDetails = `
           Pedido Realizado:
+          - Prenda: ${garmentType === 'custom' ? 'Prenda personalizada' : garmentType.charAt(0).toUpperCase() + garmentType.slice(1)}
           - Talla: ${size}
           - Material: ${material}
           - Cantidad: ${quantity}
